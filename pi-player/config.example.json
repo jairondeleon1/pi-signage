@@ -1,0 +1,7 @@
+{
+  "backend_url": "https://your-backend.example.com",
+  "device_token": "paste-the-token-from-django-admin-here",
+  "cache_dir": "/var/lib/signage/cache",
+  "poll_interval_seconds": 90,
+  "local_port": 8090
+}
