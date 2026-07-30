@@ -1,6 +1,7 @@
 {
-  "backend_url": "https://your-backend.example.com",
-  "device_token": "paste-the-token-from-django-admin-here",
+  "base44_app_id": "6a6b945fbf9fcba65c3237eb",
+  "pairing_code": "PASTE-THE-SCREEN'S-PAIRING-CODE-HERE",
+  "device_token": null,
   "cache_dir": "/var/lib/signage/cache",
   "poll_interval_seconds": 90,
   "local_port": 8090

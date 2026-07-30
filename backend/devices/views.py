@@ -1,9 +1,12 @@
 from django.utils import timezone
+from rest_framework import viewsets
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from .authentication import DeviceTokenAuthentication
+from .models import Device, Location
+from .serializers import DeviceSerializer, LocationSerializer
 
 # Devices are expected to poll roughly this often. Kept here (not hardcoded
 # on the Pi) so we can retune it from the backend without a device update.
@@ -71,3 +74,17 @@ def heartbeat(request):
     device.save(update_fields=["last_seen_at", "app_version", "last_synced_manifest_version"])
 
     return Response({"ok": True})
+
+
+# --- Portal-facing management API (auth required -- see settings.REST_FRAMEWORK
+# for the default TokenAuthentication + IsAuthenticated policy these inherit) ---
+
+
+class LocationViewSet(viewsets.ModelViewSet):
+    queryset = Location.objects.all()
+    serializer_class = LocationSerializer
+
+
+class DeviceViewSet(viewsets.ModelViewSet):
+    queryset = Device.objects.select_related("location", "playlist").all()
+    serializer_class = DeviceSerializer

@@ -33,10 +33,16 @@ sudo chown -R pi:pi "$CACHE_DIR"
 if [ ! -f "$CONFIG_DIR/config.json" ]; then
   sudo cp "$INSTALL_DIR/config.example.json" "$CONFIG_DIR/config.json"
   echo ""
-  echo ">>> Edit $CONFIG_DIR/config.json now: set backend_url and device_token"
-  echo ">>> (create the device in Django Admin first and copy its token)"
+  echo ">>> Edit $CONFIG_DIR/config.json now: set base44_app_id and pairing_code"
+  echo ">>> (find the pairing code on the screen's detail page in ScreenStream)"
   echo ""
 fi
+
+echo "== Allowing the signage user to reboot without a password =="
+# Needed so deviceHeartbeat's "reboot" command (queued from the portal) can
+# actually run -- see PlayerAgent._reboot() in player_agent.py.
+echo "pi ALL=(ALL) NOPASSWD: /usr/bin/systemctl reboot" | sudo tee /etc/sudoers.d/signage-reboot >/dev/null
+sudo chmod 440 /etc/sudoers.d/signage-reboot
 
 echo "== Installing systemd services =="
 sudo cp "$INSTALL_DIR/systemd/signage-agent.service" /etc/systemd/system/

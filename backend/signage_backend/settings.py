@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'rest_framework.authtoken',
     'devices',
     'content',
     'datasources',
@@ -130,6 +131,15 @@ MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Secure by default for the portal management API (Token auth + must be
+# logged in). The device-facing manifest/heartbeat views under devices/
+# already declare their own DeviceTokenAuthentication + AllowAny and
+# override this per-view, so they're unaffected.
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.authentication.TokenAuthentication'],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated'],
+}
 
 # Celery (background rendering of PPTX templates -- see templates_app.tasks).
 # Defaults point at a local Redis; override via env vars in production
