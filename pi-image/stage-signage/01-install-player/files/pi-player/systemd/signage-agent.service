@@ -1,0 +1,14 @@
+[Unit]
+Description=Signage player agent (polls backend, caches assets, serves local API)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+Environment=SIGNAGE_CONFIG=/etc/signage/config.json
+ExecStart=/opt/signage/pi-player/venv/bin/python /opt/signage/pi-player/player_agent.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

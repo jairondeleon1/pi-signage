@@ -1,0 +1,16 @@
+[Unit]
+Description=Signage kiosk (fullscreen Chromium showing the local player page)
+After=signage-agent.service network-online.target
+Wants=signage-agent.service
+
+[Service]
+User=pi
+Environment=DISPLAY=:0
+# Give the agent a moment to open its local port on first boot.
+ExecStartPre=/bin/sleep 5
+ExecStart=/usr/bin/xinit /opt/signage/pi-player/start-kiosk.sh -- :0 -nocursor
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

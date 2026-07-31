@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Signage Player</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; width: 100vw; height: 100vh;
+    background: #000; overflow: hidden;
+  }
+  #slide {
+    width: 100vw; height: 100vh;
+    background-position: center; background-repeat: no-repeat; background-size: contain;
+    background-color: #000;
+    transition: opacity 0.6s ease-in-out;
+    opacity: 1;
+  }
+  #slide.fade { opacity: 0; }
+  #empty-message {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #666; font-family: sans-serif; font-size: 2vw; text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div id="slide"></div>
+  <div id="empty-message" style="display:none">Waiting for content&hellip;</div>
+
+<script>
+// This page intentionally knows nothing about the backend, tokens, or
+// network retries -- all of that lives in player_agent.py. This page just
+// polls the *local* agent for current.json and cycles whatever it finds.
+const CURRENT_JSON_URL = "/current.json";
+const LOCAL_POLL_MS = 5000;
+
+let items = [];
+let currentIndex = 0;
+let playlistVersion = null;
+let advanceTimer = null;
+
+const slideEl = document.getElementById("slide");
+const emptyEl = document.getElementById("empty-message");
+
+async function refreshManifest() {
+  try {
+    const resp = await fetch(CURRENT_JSON_URL, { cache: "no-store" });
+    if (!resp.ok) return;
+    const data = await resp.json();
+
+    if (data.playlist_version === playlistVersion) return; // nothing changed
+
+    playlistVersion = data.playlist_version;
+    items = data.items || [];
+    currentIndex = 0;
+    showCurrentSlide();
+  } catch (err) {
+    // Local agent not reachable yet (e.g. still starting up) -- just retry
+    // on the next interval, keep showing whatever is on screen.
+  }
+}
+
+function showCurrentSlide() {
+  clearTimeout(advanceTimer);
+
+  if (items.length === 0) {
+    emptyEl.style.display = "flex";
+    slideEl.style.backgroundImage = "";
+    return;
+  }
+  emptyEl.style.display = "none";
+
+  const item = items[currentIndex];
+  slideEl.classList.add("fade");
+
+  setTimeout(() => {
+    slideEl.style.backgroundImage = `url(/media/${item.filename})`;
+    slideEl.classList.remove("fade");
+  }, 300);
+
+  const durationMs = (item.duration_seconds || 10) * 1000;
+  advanceTimer = setTimeout(() => {
+    currentIndex = (currentIndex + 1) % items.length;
+    showCurrentSlide();
+  }, durationMs);
+}
+
+refreshManifest();
+setInterval(refreshManifest, LOCAL_POLL_MS);
+</script>
+</body>
+</html>

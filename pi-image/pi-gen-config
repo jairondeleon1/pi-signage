@@ -1,0 +1,17 @@
+IMG_NAME='signage-pi'
+RELEASE=bookworm
+DEPLOY_COMPRESSION=xz
+STAGE_LIST="stage0 stage1 stage2 stage-signage"
+LOCALE_DEFAULT=en_US.UTF-8
+TARGET_HOSTNAME=signage-pi
+KEYBOARD_KEYMAP=us
+KEYBOARD_LAYOUT="English (US)"
+TIMEZONE_DEFAULT=Etc/UTC
+FIRST_USER_NAME=pi
+FIRST_USER_PASS=raspberry
+ENABLE_SSH=1
+
+# Safety-net identity baked into the image itself. Still use Raspberry Pi
+# Imager's own "OS customization" (gear icon) when flashing each card to
+# set a real password, unique hostname, and Wi-Fi credentials per device --
+# Imager applies that on top of any image, custom or official.
